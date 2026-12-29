@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /**
  * Domain Exception: another writer took the next position of the tenant's chain first, and the append
  * could not be completed after its bounded retries (ADR-030).
