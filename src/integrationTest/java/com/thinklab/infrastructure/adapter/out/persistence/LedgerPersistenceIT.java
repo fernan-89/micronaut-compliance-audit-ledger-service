@@ -1,5 +1,6 @@
 package com.thinklab.infrastructure.adapter.out.persistence;
 
+import com.thinklab.kit.test.Containers;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import com.mongodb.reactivestreams.client.MongoClient;
@@ -82,7 +83,7 @@ class LedgerPersistenceIT implements TestPropertyProvider {
 
     @Override
     public Map<String, String> getProperties() {
-        return Map.of("mongodb.uri", MongoContainer.uri(DATABASE), "ledger.anchor.enabled", "true",
+        return Map.of("mongodb.uri", Containers.mongoUri(DATABASE), "ledger.anchor.enabled", "true",
                 "ledger.anchor.directory", ANCHORS.toString(), "ledger.anchor.key", "it-anchor-key");
     }
 
