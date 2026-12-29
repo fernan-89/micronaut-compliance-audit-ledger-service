@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /**
  * Domain Exception: an anchor was requested but {@code ledger.anchor.enabled} is off (ADR-034).
  *

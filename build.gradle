@@ -50,8 +50,11 @@ repositories {
     }
 }
 
+// The shared service kit (micronaut-thinklab-service-kit), pinned once for every source set.
+def kitVersion = '0.7.0'
+
 dependencies {
-    implementation         'com.thinklab:micronaut-thinklab-service-kit:0.6.0'
+    implementation         "com.thinklab:micronaut-thinklab-service-kit:${kitVersion}"
     // Runtime for the kit's NatsEventPublisher/OutboxRelay (thinklab.events.enabled=true); the kit only
     // declares it compileOnly (ADR-003 of micronaut-thinklab-service-kit).
     implementation         'io.nats:jnats:2.26.3'
@@ -149,6 +152,7 @@ testing {
             useJUnitJupiter()
             dependencies {
                 implementation project()
+                implementation "com.thinklab:micronaut-thinklab-service-kit:${kitVersion}"
                 implementation platform('io.micronaut.platform:micronaut-platform:4.4.2')
                 annotationProcessor platform('io.micronaut.platform:micronaut-platform:4.4.2')
                 annotationProcessor 'io.micronaut:micronaut-inject-java'
