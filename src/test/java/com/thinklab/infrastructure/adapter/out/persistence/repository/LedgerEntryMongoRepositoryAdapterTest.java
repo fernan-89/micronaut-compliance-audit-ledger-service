@@ -15,6 +15,7 @@ import com.thinklab.domain.model.LedgerEntry;
 import com.thinklab.domain.repository.LedgerEntryRepository.Filter;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.LedgerEntryDocument;
 import com.thinklab.infrastructure.adapter.out.persistence.entity.LedgerEntryDocument.LedgerPersistenceMapper;
+import com.thinklab.kit.data.ServiceDatabase;
 import org.bson.BsonDocument;
 import org.bson.BsonObjectId;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -37,7 +38,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -68,7 +68,7 @@ class LedgerEntryMongoRepositoryAdapterTest {
         when(mongoClient.getDatabase("ledger_db")).thenReturn(mongoDatabase);
         when(mongoDatabase.getCollection("ledger_entries", LedgerEntryDocument.class)).thenReturn(mongoCollection);
         when(mongoCollection.withCodecRegistry(any())).thenReturn(mongoCollection);
-        adapter = new LedgerEntryMongoRepositoryAdapter(mongoClient, "mongodb://localhost:27017/ledger_db");
+        adapter = new LedgerEntryMongoRepositoryAdapter(new ServiceDatabase(mongoClient, "mongodb://localhost:27017/ledger_db"));
         organisationId = UUID.randomUUID();
         entry = LedgerEntry.createNew(UUID.randomUUID(), organisationId, 1, Instant.parse("2026-10-03T12:00:00Z"), "gw", "alice", "A", "t", "r", "d", "gw",
                 LedgerEntry.GENESIS_HASH);
