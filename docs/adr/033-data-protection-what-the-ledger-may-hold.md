@@ -56,5 +56,9 @@ of the operator (the chain supports verifying from a trusted checkpoint, see ADR
   (Found in CI: the first version checked only Luhn, and about one 13-digit number in ten passes it - including millisecond timestamps
   used in resource ids - so a Postman run was rejected one time in ten. The rule now also requires a real scheme length and prefix; 16-19
   digit identifiers starting 2-6 can still collide by chance, so numeric resource ids of that shape should not be used.)
+- Amended 2026-12-30: a UUID (with its version and variant) and a `login:`/`user:` pseudonym are not searched for a card number. They are
+  random, and about one UUID in 2,700 holds digits that pass for one: the ledger refused every entry about that item, for good, and the
+  gateway dropped them (found in the e2e, where 8 of 19 entries were missing). The other checks still read the whole field, and a card
+  number beside an identifier is still refused. A card number written on purpose in the shape of a UUID would pass.
 - Out of scope for v1: field-level encryption of the ledger at rest beyond what the database provides, a retention/archival job,
   and a documented key-escrow procedure.

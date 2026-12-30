@@ -12,11 +12,17 @@ import java.util.regex.Pattern;
  * Luhn check (a payment card number); a JWT; and a {@code password}/{@code secret}/{@code token}/{@code authorization}/
  * {@code api-key} assignment. It is a tripwire for the common leaks, not a classifier: it cannot recognise a person's name or a
  * health record, so writers must still send opaque identifiers for those.
+ *
+ * <p>The identifiers of the platform itself, a UUID and a {@code login:}/{@code user:} pseudonym, are not searched for a card
+ * number: they are random, so some hold one by chance, and every entry about that item or person would be refused.
  */
 final class SensitiveDataGuard {
 
     private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
     private static final Pattern DIGIT_RUN = Pattern.compile("(?<![0-9])[0-9](?:[ -]?[0-9]){12,18}(?![0-9])");
+    /** A UUID with its version and variant (RFC 9562), or the pseudonym of ADR-033, standing on its own. */
+    private static final Pattern IDENTIFIER = Pattern.compile("(?i)(?<![0-9a-z-])(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+            + "|(?:login|user):[0-9a-f]{32})(?![0-9a-z-])");
     private static final Pattern JWT = Pattern.compile("eyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]*");
     private static final Pattern CREDENTIAL = Pattern.compile("(?i)(password|passwd|secret|token|authorization|api[-_ ]?key|bearer)\\s*[=:]\\s*\\S+");
 
@@ -50,7 +56,8 @@ final class SensitiveDataGuard {
     }
 
     private static boolean containsCardNumber(String value) {
-        Matcher run = DIGIT_RUN.matcher(value);
+        // Something that is no digit and no separator takes its place, so that what stands on its two sides does not join into a number.
+        Matcher run = DIGIT_RUN.matcher(IDENTIFIER.matcher(value).replaceAll("#"));
         while (run.find()) {
             String digits = run.group().replaceAll("[ -]", "");
             if (hasCardPrefixAndLength(digits) && passesLuhn(digits)) {
