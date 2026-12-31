@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SensitiveDataGuardTest {
 
+    private static final String CARD = "4111" + "1111".repeat(3);
+
     private static String rejected(String value) {
         return assertThrows(IllegalArgumentException.class, () -> SensitiveDataGuard.assertClean("Detail", value)).getMessage();
     }
@@ -58,6 +60,29 @@ class SensitiveDataGuardTest {
             assertDoesNotThrow(() -> SensitiveDataGuard.assertClean("Detail", ok), ok);
         }
         assertDoesNotThrow(() -> SensitiveDataGuard.assertClean("Detail", null));
+    }
+
+    @Test
+    @DisplayName("an identifier of the platform is never taken for a card number, even when its digits would pass for one")
+    void acceptsIdentifiersThatHoldACardNumberByChance() {
+        // The first one is the stock item whose eight changes never reached the ledger in the e2e of 2026-12-30.
+        for (String ok : new String[]{"fd0e5190-0382-4935-9737-fb284aaa1ac8", "FD0E5190-0382-4935-9737-FB284AAA1AC8",
+                "moved to fd0e5190-0382-4935-9737-fb284aaa1ac8.", "login:" + CARD + "cdefab0123456789", "user:" + CARD + "cdefab0123456789"}) {
+            assertDoesNotThrow(() -> SensitiveDataGuard.assertClean("Resource id", ok), ok);
+        }
+    }
+
+    @Test
+    @DisplayName("a card number is still refused next to an identifier, on its two sides, or inside something that only looks like one")
+    void anIdentifierHidesNoCardNumber() {
+        String id = "fd0e5190-0382-4935-9737-fb284aaa1ac8";
+        for (String bad : new String[]{id + " " + CARD, CARD + " " + id, id + " " + id + " " + CARD,
+                // One character too many, no version, no variant, and a pseudonym that is too short or of no known kind.
+                id + "0", "0" + id, "fd0e5190-0382-0935-9735-fb284aaa1ac8", "fd0e5190-0382-4935-1734-fb284aaa1ac8",
+                "login:" + CARD, "card:" + CARD + "cdefab0123456789"}) {
+            assertTrue(rejected(bad).contains("payment card number"), bad);
+        }
+        assertDoesNotThrow(() -> SensitiveDataGuard.assertClean("Detail", "41111111 " + id + " 11111111"));
     }
 
     @Test
